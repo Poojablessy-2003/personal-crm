@@ -23,19 +23,6 @@ router.get("/", async (req, res) => {
   }
 });
 
-// GET single customer
-router.get("/:id", async (req, res) => {
-  try {
-    const customer = await Customer.findById(req.params.id);
-    if (!customer) {
-      return res.status(404).json({ message: "Customer not found" });
-    }
-    res.json(customer);
-  } catch (error) {
-    res.status(400).json({ error: "Invalid ID" });
-  }
-});
-
 // UPDATE customer
 router.put("/:id", async (req, res) => {
   try {
@@ -55,6 +42,26 @@ router.delete("/:id", async (req, res) => {
   try {
     await Customer.findByIdAndDelete(req.params.id);
     res.json({ message: "Customer deleted successfully" });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// ADD interaction (Email / Call)
+router.post("/:id/interactions", async (req, res) => {
+  try {
+    const customer = await Customer.findById(req.params.id);
+    if (!customer) {
+      return res.status(404).json({ message: "Customer not found" });
+    }
+
+    customer.interactions.unshift({
+      type: req.body.type,
+      note: req.body.note || "",
+    });
+
+    await customer.save();
+    res.json(customer);
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
